@@ -1,0 +1,26 @@
+[project]
+name = "quality-indicator-detective-ledger"
+version = "0.1.0"
+description = "质控指标关联异常侦探台账 — 对接HIS费用台账、处方点评数据、住院指标数据，用相关性分析+规则引擎检测多指标异常关联，生成「异常故事链」台账，供质控员快速定位根因。"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0.0",
+    "plotly>=5.18.0",
+    "reportlab>=4.0.0",
+    "scipy>=1.11.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "click>=8.1.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

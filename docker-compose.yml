@@ -1,0 +1,53 @@
+# 质控指标关联异常侦探台账
+# docker-compose.yml - 本地开发环境一键启动
+
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quality-ledger-api
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/quality_ledger.db
+      - CORRELATION_THRESHOLD=0.7
+      - MAX_LAG_DAYS=60
+      - PORT=5000
+      - FLASK_DEBUG=false
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - quality-ledger-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 可选的CLI容器（用于一次性分析任务）
+  cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quality-ledger-cli
+    command: python -m src.cli analyze
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/quality_ledger.db
+      - CORRELATION_THRESHOLD=0.7
+    volumes:
+      - ./data:/app/data
+    networks:
+      - quality-ledger-net
+    profiles:
+      - cli  # 仅在使用 `docker-compose --profile cli up` 时启动
+
+networks:
+  quality-ledger-net:
+    driver: bridge
